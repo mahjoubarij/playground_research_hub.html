@@ -1,0 +1,208 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.header{padding:1.5rem 1.5rem 1rem;border-bottom:0.5px solid var(--color-border-tertiary)}
+.header h1{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.header p{font-size:14px;color:var(--color-text-secondary);margin-top:4px;line-height:1.5}
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:1rem 1.5rem;border-bottom:0.5px solid var(--color-border-tertiary)}
+.pill{font-size:13px;padding:5px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;transition:all 0.15s}
+.pill.active{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;padding:1.25rem 1.5rem}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;cursor:pointer;transition:border-color 0.15s}
+.card:hover{border-color:var(--color-border-secondary)}
+.card.selected{border:2px solid var(--color-border-info)}
+.card-top{padding:1rem;display:flex;align-items:flex-start;gap:12px}
+.icon-circle{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.card-title{font-size:15px;font-weight:500;color:var(--color-text-primary);line-height:1.3}
+.card-cat{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.card-body{padding:0 1rem 1rem}
+.stat-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:6px 10px;flex:1;min-width:80px}
+.stat-label{font-size:11px;color:var(--color-text-secondary)}
+.stat-val{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-top:1px}
+.desc{font-size:13px;color:var(--color-text-secondary);line-height:1.55}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tag{font-size:11px;padding:3px 8px;border-radius:20px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+.detail-panel{margin:0 1.5rem 1.5rem;background:var(--color-background-secondary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:1.25rem;display:none}
+.detail-panel.open{display:block}
+.detail-header{display:flex;align-items:center;gap:12px;margin-bottom:1rem}
+.detail-icon{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.detail-title{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.detail-cat{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+.detail-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem}
+.detail-stat{background:var(--color-background-primary);border-radius:var(--border-radius-md);padding:10px 12px;border:0.5px solid var(--color-border-tertiary)}
+.detail-stat .label{font-size:12px;color:var(--color-text-secondary)}
+.detail-stat .val{font-size:16px;font-weight:500;color:var(--color-text-primary);margin-top:2px}
+.detail-desc{font-size:14px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:1rem}
+.research-box{background:var(--color-background-primary);border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);padding:1rem}
+.research-box h3{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px}
+.research-q{font-size:13px;color:var(--color-text-secondary);padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);line-height:1.4}
+.research-q:last-child{border-bottom:none}
+.research-q::before{content:"? ";color:var(--color-text-info);font-weight:500}
+.close-btn{float:right;font-size:13px;color:var(--color-text-secondary);cursor:pointer;border:0.5px solid var(--color-border-tertiary);padding:4px 10px;border-radius:var(--border-radius-md);background:var(--color-background-primary)}
+.close-btn:hover{background:var(--color-background-secondary)}
+.empty{padding:2rem;text-align:center;color:var(--color-text-secondary);font-size:14px}
+</style>
+
+<h2 class="sr-only">Playground Feature Research Hub — browse 12 real playground features with dimensions, descriptions, and research questions.</h2>
+
+<div class="header">
+  <h1>Playground feature research hub</h1>
+  <p>Tap a feature card to explore its dimensions and facts. Use it to complete your research note in Task 4.</p>
+</div>
+
+<div class="filters" id="filters"></div>
+<div id="detail" class="detail-panel"></div>
+<div class="grid" id="grid"></div>
+
+<script>
+const features=[
+  {id:1,name:"Climbing wall",cat:"Active play",icon:"🧗",color:"#E6F1FB",iconBg:"#B5D4F4",
+   length:"3 m",width:"3 m",height:"2.5 m",area:"9 m²",perimeter:"12 m",
+   desc:"A vertical or angled wall with colourful hand-holds that children use to climb up, across, or down. Climbing walls build upper-body strength, coordination, and problem-solving.",
+   tags:["Physical","Challenge","Strength"],
+   questions:["What is the area of the floor space it takes up?","How many metres of border fencing would surround it?","Why might a school choose a climbing wall over a slide?"]},
+  {id:2,name:"Sensory path",cat:"Inclusive",icon:"👣",color:"#EAF3DE",iconBg:"#C0DD97",
+   length:"10 m",width:"1 m",height:"—",area:"10 m²",perimeter:"22 m",
+   desc:"A painted or textured path on the ground with shapes, numbers, and patterns children step on. It helps children with different learning needs calm down and focus.",
+   tags:["Inclusive","Sensory","Low cost"],
+   questions:["How long and wide is a sensory path?","What shapes could you use for the stepping stones?","Why is a sensory path good for all learners?"]},
+  {id:3,name:"Inclusive swing set",cat:"Inclusive",icon:"🪁",color:"#FBEAF0",iconBg:"#F4C0D1",
+   length:"5 m",width:"2 m",height:"2.4 m",area:"10 m²",perimeter:"14 m",
+   desc:"A swing frame that includes a bucket seat for young children and a flat platform seat for wheelchair users. Everyone can swing together side by side.",
+   tags:["Inclusive","Classic","Social"],
+   questions:["What makes an inclusive swing different from a normal swing?","What is the area of ground the swing set needs?","How could you place swings so they don't overlap another zone?"]},
+  {id:4,name:"Sand play area",cat:"Creative play",icon:"⏳",color:"#FAEEDA",iconBg:"#FAC775",
+   length:"4 m",width:"4 m",height:"0.3 m",area:"16 m²",perimeter:"16 m",
+   desc:"A raised or sunken sandbox where children dig, build, and pour. Sand play develops creativity, fine motor skills, and social skills as children work together.",
+   tags:["Creative","Social","Classic"],
+   questions:["What is the area of a 4 m × 4 m sandbox?","Why might a square sandbox be easier to fence than a rectangle?","What materials make a good border for a sandbox?"]},
+  {id:5,name:"Balance beam trail",cat:"Active play",icon:"🤸",color:"#E1F5EE",iconBg:"#9FE1CB",
+   length:"8 m",width:"1 m",height:"0.3 m",area:"8 m²",perimeter:"18 m",
+   desc:"A series of low beams, stepping logs, and wobbly platforms set in a trail. Children walk, balance, and jump between them to improve core strength and coordination.",
+   tags:["Physical","Balance","Trail"],
+   questions:["How much ground does an 8 m trail take up?","How would you calculate the perimeter of the trail zone?","Why is a low height important for safety?"]},
+  {id:6,name:"Water play fountain",cat:"Creative play",icon:"💧",color:"#E6F1FB",iconBg:"#85B7EB",
+   length:"3 m",width:"3 m",height:"0.5 m",area:"9 m²",perimeter:"12 m",
+   desc:"A splash pad or ground-level fountain where jets of water spray up from the ground on hot days. No deep water means it is safe for all ages.",
+   tags:["Sensory","Summer","Water"],
+   questions:["What area of ground does a 3 × 3 m splash pad cover?","Why might a water play zone need a drain or special surface?","In which season would this feature be most popular?"]},
+  {id:7,name:"Slide tower",cat:"Active play",icon:"🛝",color:"#FAECE7",iconBg:"#F0997B",
+   length:"4 m",width:"4 m",height:"3 m",area:"16 m²",perimeter:"16 m",
+   desc:"A freestanding tower with steps or a climbing net leading to one or more slides. It is often the centrepiece of a playground and the most popular feature.",
+   tags:["Classic","Popular","Challenge"],
+   questions:["Why does the slide tower use the most area in many playgrounds?","How would you fit a 4 × 4 m tower inside a 60 m² playground?","What safety surface is usually placed under a slide tower?"]},
+  {id:8,name:"Outdoor classroom",cat:"Learning",icon:"📚",color:"#EEEDFE",iconBg:"#CECBF6",
+   length:"6 m",width:"5 m",height:"—",area:"30 m²",perimeter:"22 m",
+   desc:"A shaded area with benches, a chalkboard wall, and planting boxes where lessons can happen outside. It connects maths, science, and art to the natural world.",
+   tags:["Learning","Shaded","Flexible"],
+   questions:["This is the largest zone — what is its area?","How would including this zone change the total area of your playground?","What subjects could a teacher use this space for?"]},
+  {id:9,name:"Basketball half-court",cat:"Sports",icon:"🏀",color:"#EAF3DE",iconBg:"#97C459",
+   length:"7 m",width:"6 m",height:"—",area:"42 m²",perimeter:"26 m",
+   desc:"A painted half-court with a hoop and backboard. Children play basketball, shoot hoops, and invent their own games. It also works as a general multi-sport area.",
+   tags:["Sports","Team","Large"],
+   questions:["Why does a basketball half-court use the most area of any feature?","Could you fit a 7 × 6 m court inside a 60 m² playground? Why or why not?","What lines would you paint on the ground?"]},
+  {id:10,name:"Nature garden",cat:"Learning",icon:"🌱",color:"#EAF3DE",iconBg:"#C0DD97",
+   length:"5 m",width:"3 m",height:"—",area:"15 m²",perimeter:"16 m",
+   desc:"Raised planting beds where children grow flowers, vegetables, and herbs. A nature garden teaches science, responsibility, and patience — and can produce food for the school canteen.",
+   tags:["Science","Calming","Green"],
+   questions:["How many square metres of planting space does this garden have?","What crops could students grow in a 5 m × 3 m bed?","How does a nature garden link to your maths topic of area?"]},
+  {id:11,name:"Hopscotch grid",cat:"Active play",icon:"🎯",color:"#FAEEDA",iconBg:"#FAC775",
+   length:"2 m",width:"5 m",height:"—",area:"10 m²",perimeter:"14 m",
+   desc:"A painted grid of numbered squares on the ground. Children jump, count, and take turns. Hopscotch is one of the oldest playground games and needs very little space.",
+   tags:["Classic","Maths","Small"],
+   questions:["What is the area of the hopscotch grid?","Why is hopscotch a good choice if your playground space is small?","How does hopscotch connect to the maths you are learning about area?"]},
+  {id:12,name:"Quiet reading corner",cat:"Inclusive",icon:"📖",color:"#FBEAF0",iconBg:"#ED93B1",
+   length:"3 m",width:"3 m",height:"—",area:"9 m²",perimeter:"12 m",
+   desc:"A shaded nook with soft seating, books in a weatherproof box, and plants. It gives children who need a calm, quiet space a place to rest, read, or talk with a friend.",
+   tags:["Inclusive","Calm","Wellbeing"],
+   questions:["What is the area of this quiet zone?","Why is it important to include a calm space in a busy playground?","How could you fit this zone alongside a slide tower in 60 m²?"]},
+];
+
+const cats=["All",...[...new Set(features.map(f=>f.cat))]];
+let active="All", selected=null;
+
+const filtersEl=document.getElementById("filters");
+const gridEl=document.getElementById("grid");
+const detailEl=document.getElementById("detail");
+
+function renderFilters(){
+  filtersEl.innerHTML="";
+  cats.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="pill"+(active===c?" active":"");
+    b.textContent=c;
+    b.onclick=()=>{active=c;selected=null;render();};
+    filtersEl.appendChild(b);
+  });
+}
+
+function renderDetail(f){
+  detailEl.innerHTML=`
+    <button class="close-btn" onclick="closeDetail()">Close</button>
+    <div class="detail-header">
+      <div class="detail-icon" style="background:${f.iconBg}">${f.icon}</div>
+      <div><div class="detail-title">${f.name}</div><div class="detail-cat">${f.cat}</div></div>
+    </div>
+    <div class="detail-stats">
+      <div class="detail-stat"><div class="label">Area</div><div class="val">${f.area}</div></div>
+      <div class="detail-stat"><div class="label">Perimeter</div><div class="val">${f.perimeter}</div></div>
+      <div class="detail-stat"><div class="label">Height</div><div class="val">${f.height}</div></div>
+      <div class="detail-stat"><div class="label">Length</div><div class="val">${f.length}</div></div>
+      <div class="detail-stat"><div class="label">Width</div><div class="val">${f.width}</div></div>
+      <div class="detail-stat"><div class="label">Category</div><div class="val" style="font-size:13px">${f.cat}</div></div>
+    </div>
+    <p class="detail-desc">${f.desc}</p>
+    <div class="research-box">
+      <h3>Research questions for your note</h3>
+      ${f.questions.map(q=>`<div class="research-q">${q}</div>`).join("")}
+    </div>
+    <div class="tag-row">${f.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+  `;
+  detailEl.classList.add("open");
+  detailEl.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function closeDetail(){
+  detailEl.classList.remove("open");
+  selected=null;
+  document.querySelectorAll(".card").forEach(c=>c.classList.remove("selected"));
+}
+
+function render(){
+  renderFilters();
+  const shown=active==="All"?features:features.filter(f=>f.cat===active);
+  if(!shown.length){gridEl.innerHTML=`<div class="empty">No features found.</div>`;return;}
+  gridEl.innerHTML="";
+  shown.forEach(f=>{
+    const card=document.createElement("div");
+    card.className="card"+(selected===f.id?" selected":"");
+    card.innerHTML=`
+      <div class="card-top">
+        <div class="icon-circle" style="background:${f.iconBg};font-size:20px">${f.icon}</div>
+        <div><div class="card-title">${f.name}</div><div class="card-cat">${f.cat}</div></div>
+      </div>
+      <div class="card-body">
+        <div class="stat-row">
+          <div class="stat"><div class="stat-label">Area</div><div class="stat-val">${f.area}</div></div>
+          <div class="stat"><div class="stat-label">Perimeter</div><div class="stat-val">${f.perimeter}</div></div>
+        </div>
+        <div class="desc">${f.desc.slice(0,90)}…</div>
+        <div class="tag-row">${f.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+      </div>
+    `;
+    card.onclick=()=>{
+      selected=f.id;
+      document.querySelectorAll(".card").forEach(c=>c.classList.remove("selected"));
+      card.classList.add("selected");
+      renderDetail(f);
+    };
+    gridEl.appendChild(card);
+  });
+}
+
+window.closeDetail=closeDetail;
+render();
+</script>
